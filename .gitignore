@@ -1,0 +1,15 @@
+# Model artifacts + generated data stay out of Git
+models/
+*.joblib
+data/orders.csv
+
+# Generated chart is rebuilt by src.train (kept for the README though — see below)
+# images/threshold_cost.png is committed so the README renders on GitHub.
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# OS / editor junk
+.DS_Store
+.vscode/
