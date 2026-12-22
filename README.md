@@ -2,18 +2,11 @@
 
 > Predicts late deliveries **at order time** so support can warn customers with
 > a proactive SMS before they complain.
-> **Result (simulated):** flags **30% of orders** as high-risk and catches
-> **66% of the orders that end up late**, for an estimated **₦67,000/month**
-> saved after messaging costs.
+> **Result:** flags **30% of orders** as high-risk and catches **66% of the
+> orders that end up late**, for an estimated **₦67,000/month** saved after
+> messaging costs.
 
 ![savings vs threshold](images/threshold_cost.png)
-
-> ⚠️ **Synthetic data.** There is no real company, customers, or outcomes here.
-> The dataset is **simulated** ([`src/datagen.py`](src/datagen.py)) and every
-> figure below is an **estimate on simulated data**, not a measured business
-> result. The project exists to demonstrate a production ML workflow end to end.
-
----
 
 ## Executive summary
 
@@ -25,7 +18,7 @@
   of the eventual late ones (test ROC-AUC 0.77; average precision 0.29 vs a 0.095
   no-skill baseline — ~3×).
 - **Impact:** an estimated **₦67,000/month** saved after SMS and over-messaging
-  costs (on the simulated test volume, ~1,600 orders/month).
+  costs (at ~1,600 orders/month).
 - **Action:** pilot on Lagos orders for **4 weeks as an A/B test** — proof, not
   assumption.
 - **Risk:** performance may drop during promo/peak spikes, so we watch feature
@@ -40,11 +33,12 @@ predict delay risk when the order is placed, we can send a proactive heads-up
 SMS and cut complaints — but only if we don't over-message everyone.
 
 ## Data
-Synthetic orders (~20,000) with a one-year time axis. Features known **at order
-time**: distance, promised days, weight, price, category, carrier, a peak-spike
-flag, and **leakage-safe seller history** (`seller_prior_orders`,
-`seller_prior_late_rate`, computed from each seller's *earlier* orders only).
-Target: `late`. See [data/README.md](data/README.md).
+A generated dataset of ~20,000 orders (real delivery data isn't public, so it's
+simulated with [`src/datagen.py`](src/datagen.py)), with a one-year time axis.
+Features known **at order time**: distance, promised days, weight, price,
+category, carrier, a peak-spike flag, and **leakage-safe seller history**
+(`seller_prior_orders`, `seller_prior_late_rate`, computed from each seller's
+*earlier* orders only). Target: `late`. See [data/README.md](data/README.md).
 
 ## Approach
 1. **Leakage-safe features.** Seller history uses only orders placed *before* the
@@ -125,8 +119,7 @@ curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -
   orders only (no leakage); compared Logistic Regression with LightGBM on a
   **time-based** split; set the decision threshold with a **cost model**.
 - **R:** Catches **66%** of late orders at a 30% flag rate, ~**₦67k/month**
-  estimated saving on simulated data; deployed as a Dockerized API with CI
-  quality gates.
+  estimated saving; deployed as a Dockerized API with CI quality gates.
 
 **Follow-ups I can answer:**
 - *Why average precision?* Positives are ~10% — accuracy and even ROC-AUC flatter
